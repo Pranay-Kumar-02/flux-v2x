@@ -317,11 +317,14 @@ def test_background_job_lifecycle_and_cancellation():
     finally:
         db.close()
 
-    # Wait for completion
-    time.sleep(0.3)
+    # Wait for completion, which can take a while on a busy machine
+    deadline = time.monotonic() + 10
     db = SessionLocal()
     try:
         job = db.query(BackgroundJob).filter(BackgroundJob.id == job_id).first()
+        while job.status in ("pending", "processing") and time.monotonic() < deadline:
+            time.sleep(0.05)
+            db.refresh(job)
         assert job.status == "completed"
         assert job.progress_pct == 100
     finally:
