@@ -11,7 +11,8 @@ import {
   FileSearch,
   Activity,
   Layers,
-  Radio
+  Radio,
+  UserRound
 } from 'lucide-react';
 
 export type NavView =
@@ -25,7 +26,8 @@ export type NavView =
   | 'benchmarks'
   | 'simulator'
   | 'inspector'
-  | 'audit';
+  | 'audit'
+  | 'developer';
 
 interface SidebarProps {
   currentView: NavView;
@@ -45,17 +47,18 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
     { id: 'simulator', label: 'Mitigation Simulator', icon: <Flame size={15} /> },
     { id: 'inspector', label: 'Experiment Inspector', icon: <FileSearch size={15} /> },
     { id: 'audit', label: 'Audit & Health', icon: <Activity size={15} /> },
+    { id: 'developer', label: 'Developer', icon: <UserRound size={15} /> },
   ];
 
   return (
-    <aside className="w-60 bg-flux-shell border-r border-flux-border/60 flex flex-col h-screen sticky top-0 select-none z-20 shrink-0">
+    <aside className="w-14 md:w-60 bg-flux-shell border-r border-flux-border/60 flex flex-col h-screen sticky top-0 select-none z-20 shrink-0">
       {/* Brand Header */}
-      <div className="h-14 px-4 flex items-center justify-between border-b border-flux-border/40">
+      <div className="h-14 px-3.5 md:px-4 flex items-center justify-between border-b border-flux-border/40">
         <div className="flex items-center gap-2.5">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-gradient-to-b from-flux-surface to-flux-subsurface border border-flux-border text-flux-accent shadow-sm">
             <Layers size={15} />
           </div>
-          <div>
+          <div className="hidden md:block">
             <div className="flex items-center gap-1.5">
               <span className="font-semibold text-xs tracking-tight text-flux-text">FluxV2X</span>
               <span className="text-[9px] font-mono text-flux-muted px-1.5 py-0.2 rounded bg-flux-subsurface">
@@ -69,7 +72,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
 
       {/* Navigation List */}
       <div className="flex-1 overflow-y-auto px-2.5 py-4 space-y-1">
-        <div className="px-2 pb-1.5 text-[11px] font-medium text-flux-muted/80">
+        <div className="hidden md:block px-2 pb-1.5 text-[11px] font-medium text-flux-muted/80">
           Navigation
         </div>
         {navItems.map((item) => {
@@ -78,6 +81,8 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
             <button
               key={item.id}
               onClick={() => onNavigate(item.id)}
+              title={item.label}
+              aria-label={item.label}
               className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-all text-left ${
                 isActive
                   ? 'bg-flux-subsurface text-flux-text font-medium shadow-sm'
@@ -88,10 +93,10 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
                 <span className={isActive ? 'text-flux-accent' : 'text-flux-muted'}>
                   {item.icon}
                 </span>
-                <span className="truncate">{item.label}</span>
+                <span className="hidden md:inline truncate">{item.label}</span>
               </div>
               {item.badge && (
-                <span className="text-[9px] px-1.5 py-0.2 rounded font-sans text-flux-accent bg-flux-elevated">
+                <span className="hidden md:inline text-[9px] px-1.5 py-0.2 rounded font-sans text-flux-accent bg-flux-elevated">
                   {item.badge}
                 </span>
               )}
@@ -101,7 +106,7 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
       </div>
 
       {/* Footer Info */}
-      <div className="p-3.5 border-t border-flux-border/40 text-[11px] bg-flux-shell">
+      <div className="hidden md:block p-3.5 border-t border-flux-border/40 text-[11px] bg-flux-shell">
         <div className="flex items-center justify-between text-flux-secondary">
           <div className="flex items-center gap-1.5">
             <span className="w-1.5 h-1.5 rounded-full bg-flux-sage" />
@@ -109,6 +114,9 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentView, onNavigate }) => 
           </div>
           <span className="text-[10px] text-flux-muted font-medium">Khan '26</span>
         </div>
+        <button onClick={() => onNavigate('developer')} className="mt-2 text-left text-flux-secondary hover:text-flux-text underline underline-offset-2">
+          Made by Pranay Kumar Vonamala
+        </button>
       </div>
     </aside>
   );

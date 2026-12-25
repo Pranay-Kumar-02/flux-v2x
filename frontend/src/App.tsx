@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useState, useEffect } from 'react';
 import { Sidebar, NavView } from './components/Sidebar';
 import { Header } from './components/Header';
 import { OverviewView } from './views/OverviewView';
@@ -15,8 +15,10 @@ import { CoSimulationStudioView } from './views/CoSimulationStudioView';
 import { api, Dataset } from './api/client';
 import { ThemeProvider } from './context/ThemeContext';
 
+const DeveloperView = lazy(() => import('./views/developer/DeveloperView'));
+
 const AppContent: React.FC = () => {
-  const [currentView, setCurrentView] = useState<NavView>('overview');
+  const [currentView, setCurrentView] = useState<NavView>(() => (window.location.hash === '#developer' ? 'developer' : 'overview'));
   const [activeDataset, setActiveDataset] = useState<Dataset | null>(null);
 
   useEffect(() => {
@@ -78,6 +80,10 @@ const AppContent: React.FC = () => {
       title: 'Audit & Operational Diagnostics',
       subtitle: 'Process Health, Parquet Storage Metrics & Security Checklists',
     },
+    developer: {
+      title: 'Developer',
+      subtitle: 'Pranay Kumar Vonamala',
+    },
   };
 
   const currentMeta = viewTitles[currentView];
@@ -113,6 +119,11 @@ const AppContent: React.FC = () => {
           )}
           {currentView === 'inspector' && <ExperimentInspectorView />}
           {currentView === 'audit' && <AuditView />}
+          {currentView === 'developer' && (
+            <Suspense fallback={<p role="status" className="text-xs text-flux-secondary">Opening the page</p>}>
+              <DeveloperView />
+            </Suspense>
+          )}
         </main>
       </div>
     </div>
